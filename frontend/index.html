@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SR Schools - Student Admission Portal</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90' font-weight='bold' fill='%232563eb'>SR</text></svg>">
+</head>
+<body>
+    <div class="container">
+        <!-- Navigation Header -->
+        <header class="header">
+            <div class="header-content">
+                <div class="logo">
+                    <div class="logo-icon">🎓</div>
+                    <div>
+                        <h1>SR Schools</h1>
+                        <p>Excellence in Education</p>
+                    </div>
+                </div>
+                <nav class="nav">
+                    <a href="index.html" class="nav-link active">
+                        <span class="nav-icon">📝</span>
+                        <span>Register</span>
+                    </a>
+                    <a href="login.html" class="nav-link">
+                        <span class="nav-icon">🔐</span>
+                        <span>Login</span>
+                    </a>
+                </nav>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <div class="registration-wrapper">
+                <!-- Left Side - Info Section -->
+                <div class="info-section">
+                    <div class="info-content">
+                        <h2>Welcome to SR Schools</h2>
+                        <p class="subtitle">Join India's Premier Educational Institution</p>
+                        
+                        <div class="features-list">
+                            <div class="feature">
+                                <div class="feature-icon">⭐</div>
+                                <div class="feature-text">
+                                    <h4>World-Class Faculty</h4>
+                                    <p>Experienced educators committed to excellence</p>
+                                </div>
+                            </div>
+                            <div class="feature">
+                                <div class="feature-icon">🏆</div>
+                                <div class="feature-text">
+                                    <h4>Proven Track Record</h4>
+                                    <p>98% students achieve their academic goals</p>
+                                </div>
+                            </div>
+                            <div class="feature">
+                                <div class="feature-icon">🌍</div>
+                                <div class="feature-text">
+                                    <h4>Global Curriculum</h4>
+                                    <p>International standards with Indian values</p>
+                                </div>
+                            </div>
+                            <div class="feature">
+                                <div class="feature-icon">💡</div>
+                                <div class="feature-text">
+                                    <h4>Innovation Hub</h4>
+                                    <p>Modern learning techniques and technology</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="stats-section">
+                            <div class="stat">
+                                <div class="stat-number">25+</div>
+                                <div class="stat-label">Years of Excellence</div>
+                            </div>
+                            <div class="stat">
+                                <div class="stat-number">5000+</div>
+                                <div class="stat-label">Success Stories</div>
+                            </div>
+                            <div class="stat">
+                                <div class="stat-number">50+</div>
+                                <div class="stat-label">Experienced Teachers</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Side - Form Section -->
+                <div class="form-wrapper">
+                    <div class="form-container">
+                        <div class="form-header">
+                            <h2>Student Registration</h2>
+                            <p>Complete your admission journey in simple steps</p>
+                            <div class="progress-bar">
+                                <div class="progress-fill"></div>
+                            </div>
+                        </div>
+
+                        <form id="registrationForm" class="registration-form">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="fullName">Full Name *</label>
+                            <input 
+                                type="text" 
+                                id="fullName" 
+                                name="fullName" 
+                                required
+                                placeholder="Enter your full name"
+                            >
+                            <span class="error" id="fullNameError"></span>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="email">Email Address *</label>
+                            <input 
+                                type="email" 
+                                id="email" 
+                                name="email" 
+                                required
+                                placeholder="your.email@example.com"
+                            >
+                            <span class="error" id="emailError"></span>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="password">Password *</label>
+                            <input 
+                                type="password" 
+                                id="password" 
+                                name="password" 
+                                required
+                                placeholder="Minimum 8 characters"
+                            >
+                            <span class="error" id="passwordError"></span>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="mobile">Mobile Number *</label>
+                            <input 
+                                type="tel" 
+                                id="mobile" 
+                                name="mobile" 
+                                required
+                                placeholder="10 digit mobile number"
+                            >
+                            <span class="error" id="mobileError"></span>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="dob">Date of Birth *</label>
+                            <input 
+                                type="date" 
+                                id="dob" 
+                                name="dob" 
+                                required
+                            >
+                            <span class="error" id="dobError"></span>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="classApplying">Class Applying For *</label>
+                            <select id="classApplying" name="classApplying" required>
+                                <option value="">-- Select Class --</option>
+                                <option value="Class I">Class I</option>
+                                <option value="Class II">Class II</option>
+                                <option value="Class III">Class III</option>
+                                <option value="Class IV">Class IV</option>
+                                <option value="Class V">Class V</option>
+                                <option value="Class VI">Class VI</option>
+                                <option value="Class VII">Class VII</option>
+                                <option value="Class VIII">Class VIII</option>
+                                <option value="Class IX">Class IX</option>
+                                <option value="Class X">Class X</option>
+                            </select>
+                            <span class="error" id="classApplyingError"></span>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="address">Address *</label>
+                            <textarea 
+                                id="address" 
+                                name="address" 
+                                required
+                                placeholder="Enter your full address"
+                                rows="3"
+                            ></textarea>
+                            <span class="error" id="addressError"></span>
+                        </div>
+                    </div>
+
+                    <div class="form-message" id="formMessage"></div>
+
+                    <button type="submit" class="btn btn-primary btn-large">
+                        <span id="submitText">Register Now</span>
+                        <span id="submitSpinner" class="spinner" style="display: none;"></span>
+                    </button>
+
+                    <p class="form-footer">
+                        Already registered? <a href="login.html" class="link">Login here</a>
+                    </p>
+                </form>
+            </div>
+        </main>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <p>&copy; 2025 SR Schools. All rights reserved.</p>
+        </footer>
+    </div>
+
+    <script src="js/app.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const form = document.getElementById('registrationForm');
+            form.addEventListener('submit', handleRegistration);
+        });
+
+        async function handleRegistration(e) {
+            e.preventDefault();
+
+            const fullName = document.getElementById('fullName').value.trim();
+            const email = document.getElementById('email').value.trim();
+            const password = document.getElementById('password').value;
+            const mobile = document.getElementById('mobile').value.trim();
+            const dob = document.getElementById('dob').value;
+            const classApplying = document.getElementById('classApplying').value;
+            const address = document.getElementById('address').value.trim();
+
+            clearErrors();
+
+            const data = {
+                full_name: fullName,
+                email: email,
+                password: password,
+                mobile: mobile,
+                dob: dob,
+                class_applying: classApplying,
+                address: address
+            };
+
+            showLoading('submitText', 'submitSpinner');
+
+            try {
+                const response = await fetch(`${API_URL}/register`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(data)
+                });
+
+                const result = await response.json();
+
+                if (response.ok && result.success) {
+                    showMessage('formMessage', 'Registration successful! Redirecting to login...', 'success');
+                    document.getElementById('registrationForm').reset();
+                    setTimeout(() => {
+                        window.location.href = 'login.html';
+                    }, 2000);
+                } else {
+                    if (result.errors && Array.isArray(result.errors)) {
+                        result.errors.forEach(error => {
+                            displayFieldError(error);
+                        });
+                    }
+                    showMessage('formMessage', result.message || 'Registration failed', 'error');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                showMessage('formMessage', 'Network error. Please check API URL and try again.', 'error');
+            } finally {
+                hideLoading('submitText', 'submitSpinner');
+            }
+        }
+
+        function displayFieldError(errorText) {
+            const lowerError = errorText.toLowerCase();
+            
+            if (lowerError.includes('name')) {
+                document.getElementById('fullNameError').textContent = errorText;
+            } else if (lowerError.includes('email')) {
+                document.getElementById('emailError').textContent = errorText;
+            } else if (lowerError.includes('password')) {
+                document.getElementById('passwordError').textContent = errorText;
+            } else if (lowerError.includes('mobile')) {
+                document.getElementById('mobileError').textContent = errorText;
+            } else if (lowerError.includes('birth')) {
+                document.getElementById('dobError').textContent = errorText;
+            } else if (lowerError.includes('class')) {
+                document.getElementById('classApplyingError').textContent = errorText;
+            } else if (lowerError.includes('address')) {
+                document.getElementById('addressError').textContent = errorText;
+            }
+        }
+
+        function clearErrors() {
+            document.querySelectorAll('.error').forEach(el => {
+                el.textContent = '';
+            });
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Faculty - SR Schools Admission</title>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .faculty-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 24px;
+            margin-top: 24px;
+        }
+
+        .faculty-card {
+            background: white;
+            border-radius: var(--radius-lg);
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+            text-align: center;
+        }
+
+        .faculty-card:hover {
+            transform: translateY(-8px);
+            box-shadow: var(--shadow-xl);
+        }
+
+        .faculty-image {
+            width: 100%;
+            height: 240px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 80px;
+            color: white;
+        }
+
+        .faculty-info {
+            padding: 24px;
+        }
+
+        .faculty-name {
+            font-size: 18px;
+            font-weight: 800;
+            color: var(--dark);
+            margin: 0 0 4px 0;
+        }
+
+        .faculty-title {
+            font-size: 13px;
+            color: var(--primary);
+            font-weight: 700;
+            text-transform: uppercase;
+            margin: 0 0 12px 0;
+            letter-spacing: 0.5px;
+        }
+
+        .faculty-details {
+            font-size: 12px;
+            color: var(--gray-600);
+            margin-bottom: 12px;
+            line-height: 1.6;
+        }
+
+        .faculty-details-item {
+            margin-bottom: 8px;
+        }
+
+        .faculty-details-label {
+            font-weight: 700;
+            color: var(--gray-700);
+        }
+
+        .faculty-expertise {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-top: 12px;
+            padding-top: 12px;
+            border-top: 1px solid var(--gray-200);
+        }
+
+        .expertise-tag {
+            background: rgba(124, 58, 237, 0.1);
+            color: var(--secondary);
+            padding: 4px 10px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: var(--gray-600);
+        }
+
+        .department-section {
+            margin-bottom: 40px;
+        }
+
+        .department-title {
+            font-size: 20px;
+            font-weight: 800;
+            color: var(--dark);
+            margin-bottom: 24px;
+            padding-bottom: 12px;
+            border-bottom: 3px solid var(--primary);
+            display: inline-block;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <div class="header-content">
+                <div class="logo">
+                    <span class="logo-icon">🎓</span>
+                    <div>
+                        <h1>SR Schools</h1>
+                        <p>Admission Portal</p>
+                    </div>
+                </div>
+                <nav class="nav">
+                    <a href="dashboard.html" class="nav-link">
+                        <span class="nav-icon">📊</span>
+                        Dashboard
+                    </a>
+                    <a href="courses.html" class="nav-link">
+                        <span class="nav-icon">📚</span>
+                        Courses
+                    </a>
+                    <a href="faculty.html" class="nav-link active">
+                        <span class="nav-icon">👨‍🏫</span>
+                        Faculty
+                    </a>
+                    <button id="logoutBtn" class="nav-link btn-secondary">
+                        <span class="nav-icon">🚪</span>
+                        Logout
+                    </button>
+                </nav>
+            </div>
+        </header>
+
+        <main class="main-content">
+            <div class="dashboard-container">
+                <div class="dashboard-header">
+                    <h2>Our Experienced Faculty</h2>
+                    <p>Meet our team of dedicated educators</p>
+                </div>
+
+                <div id="facultyContainer">
+                    <div class="loading">
+                        <div style="display: inline-block; width: 24px; height: 24px; border: 3px solid var(--gray-300); border-top-color: var(--primary); border-radius: 50%; animation: spin 0.8s linear infinite;"></div>
+                        <p>Loading faculty information...</p>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <footer class="footer">
+            <p>&copy; 2024 SR Schools. All rights reserved. | <a href="dashboard.html" style="color: white; text-decoration: none;">Back to Dashboard</a></p>
+        </footer>
+    </div>
+
+    <script src="js/app.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', async function() {
+            if (!checkAuth()) {
+                window.location.href = 'login.html';
+                return;
+            }
+
+            await loadFaculty();
+
+            document.getElementById('logoutBtn').addEventListener('click', logout);
+        });
+
+        async function loadFaculty() {
+            try {
+                const apiUrl = 'https://krlg7umn58.execute-api.ap-south-1.amazonaws.com/prod/faculty';
+                const response = await fetch(apiUrl, {
+                    method: 'GET',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    }
+                });
+
+                if (!response.ok) {
+                    throw new Error(`API Error: ${response.status}`);
+                }
+
+                const data = await response.json();
+                let faculty = data.faculty || data || [];
+                
+                if (faculty.length === 0) {
+                    faculty = generateSampleFaculty();
+                }
+                
+                displayFaculty(faculty);
+            } catch (error) {
+                console.error('Error loading faculty from API:', error);
+                console.log('Falling back to sample data...');
+                const faculty = generateSampleFaculty();
+                displayFaculty(faculty);
+            }
+        }
+
+        function displayFaculty(faculty) {
+            const container = document.getElementById('facultyContainer');
+            container.innerHTML = '';
+
+            const departments = {};
+            faculty.forEach(f => {
+                if (!departments[f.department]) {
+                    departments[f.department] = [];
+                }
+                departments[f.department].push(f);
+            });
+
+            Object.keys(departments).forEach(dept => {
+                const section = document.createElement('div');
+                section.className = 'department-section';
+                
+                const title = document.createElement('h3');
+                title.className = 'department-title';
+                title.textContent = `📚 ${dept}`;
+                section.appendChild(title);
+
+                const grid = document.createElement('div');
+                grid.className = 'faculty-grid';
+
+                departments[dept].forEach(member => {
+                    const card = document.createElement('div');
+                    card.className = 'faculty-card';
+                    card.innerHTML = `
+                        <div class="faculty-image">${member.emoji}</div>
+                        <div class="faculty-info">
+                            <h3 class="faculty-name">${member.name}</h3>
+                            <p class="faculty-title">${member.title}</p>
+                            <div class="faculty-details">
+                                <div class="faculty-details-item">
+                                    <span class="faculty-details-label">Experience:</span> ${member.experience}
+                                </div>
+                                <div class="faculty-details-item">
+                                    <span class="faculty-details-label">Qualification:</span> ${member.qualification}
+                                </div>
+                            </div>
+                            <div class="faculty-expertise">
+                                ${member.expertise.map(e => `<span class="expertise-tag">${e}</span>`).join('')}
+                            </div>
+                        </div>
+                    `;
+                    grid.appendChild(card);
+                });
+
+                section.appendChild(grid);
+                container.appendChild(section);
+            });
+        }
+
+        function generateSampleFaculty() {
+            return [
+                {
+                    id: 'FAC-001',
+                    name: 'Dr. Rajesh Kumar',
+                    title: 'Principal',
+                    department: 'Administration',
+                    emoji: '👨‍💼',
+                    experience: '18+ years',
+                    qualification: 'Ph.D. Education',
+                    expertise: ['Educational Leadership', 'Curriculum Design', 'Admin']
+                },
+                {
+                    id: 'FAC-002',
+                    name: 'Mrs. Priya Sharma',
+                    title: 'Vice Principal',
+                    department: 'Administration',
+                    emoji: '👩‍💼',
+                    experience: '15+ years',
+                    qualification: 'M.A. English',
+                    expertise: ['Academic Coordination', 'Student Affairs']
+                },
+                {
+                    id: 'FAC-003',
+                    name: 'Mr. Arun Patel',
+                    title: 'Mathematics Teacher',
+                    department: 'Mathematics',
+                    emoji: '👨‍🏫',
+                    experience: '12+ years',
+                    qualification: 'M.Sc. Mathematics',
+                    expertise: ['Algebra', 'Geometry', 'Statistics', 'Competitions']
+                },
+                {
+                    id: 'FAC-004',
+                    name: 'Ms. Neha Verma',
+                    title: 'Science Teacher',
+                    department: 'Science',
+                    emoji: '👩‍🔬',
+                    experience: '10+ years',
+                    qualification: 'M.Sc. Physics',
+                    expertise: ['Physics', 'Labs', 'Experiments']
+                },
+                {
+                    id: 'FAC-005',
+                    name: 'Mr. Vikram Singh',
+                    title: 'English Teacher',
+                    department: 'Languages',
+                    emoji: '👨‍🏫',
+                    experience: '14+ years',
+                    qualification: 'M.A. English',
+                    expertise: ['Literature', 'Grammar', 'Creativity']
+                },
+                {
+                    id: 'FAC-006',
+                    name: 'Dr. Anita Gupta',
+                    title: 'Biology Teacher',
+                    department: 'Science',
+                    emoji: '👩‍🔬',
+                    experience: '16+ years',
+                    qualification: 'Ph.D. Botany',
+                    expertise: ['Biology', 'Ecology', 'Research']
+                },
+                {
+                    id: 'FAC-007',
+                    name: 'Mr. Suresh Nair',
+                    title: 'History Teacher',
+                    department: 'Social Studies',
+                    emoji: '👨‍🏫',
+                    experience: '11+ years',
+                    qualification: 'M.A. History',
+                    expertise: ['Indian History', 'World History', 'Projects']
+                },
+                {
+                    id: 'FAC-008',
+                    name: 'Ms. Divya Iyer',
+                    title: 'Computer Science Teacher',
+                    department: 'Technology',
+                    emoji: '👩‍💻',
+                    experience: '9+ years',
+                    qualification: 'B.Tech IT',
+                    expertise: ['Programming', 'Web Dev', 'Coding']
+                },
+                {
+                    id: 'FAC-009',
+                    name: 'Mr. Rajiv Malhotra',
+                    title: 'Physical Education',
+                    department: 'Sports',
+                    emoji: '🏃‍♂️',
+                    experience: '13+ years',
+                    qualification: 'B.Ed. PE',
+                    expertise: ['Sports', 'Fitness', 'Coaching']
+                }
+            ];
+        }
+    </script>
+</body>
+</html>

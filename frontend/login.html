@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - SR Schools Admission</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <div class="header-content">
+                <div class="logo">
+                    <span class="logo-icon">🎓</span>
+                    <div>
+                        <h1>SR Schools</h1>
+                        <p>Admission Portal</p>
+                    </div>
+                </div>
+                <nav class="nav">
+                    <a href="index.html" class="nav-link">
+                        <span class="nav-icon">📝</span>
+                        Register
+                    </a>
+                    <a href="login.html" class="nav-link active">
+                        <span class="nav-icon">🔐</span>
+                        Login
+                    </a>
+                </nav>
+            </div>
+        </header>
+
+        <main class="main-content">
+            <div class="form-wrapper">
+                <div class="form-container login-container">
+                    <div class="form-header">
+                        <h2>Welcome Back</h2>
+                        <p>Sign in to access your admission profile</p>
+                    </div>
+
+                    <div id="messageContainer" class="form-message hidden"></div>
+
+                    <form id="loginForm" class="login-form">
+                        <div class="form-group">
+                            <label for="email">
+                                <span class="nav-icon">📧</span>
+                                Email Address <span class="required">*</span>
+                            </label>
+                            <input 
+                                type="email" 
+                                id="email" 
+                                name="email" 
+                                placeholder="your@email.com" 
+                                autocomplete="email"
+                                required
+                            >
+                            <div id="emailError" class="error"></div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="password">
+                                <span class="nav-icon">🔑</span>
+                                Password <span class="required">*</span>
+                            </label>
+                            <input 
+                                type="password" 
+                                id="password" 
+                                name="password" 
+                                placeholder="••••••••" 
+                                autocomplete="current-password"
+                                required
+                            >
+                            <div id="passwordError" class="error"></div>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary btn-large">
+                            <span id="submitIcon">🔓</span>
+                            <span id="submitText">Sign In</span>
+                        </button>
+                    </form>
+
+                    <div class="form-footer">
+                        <p>
+                            New to SR Schools? <a href="index.html" class="link">Create an account</a>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <footer class="footer">
+            <p>&copy; 2024 SR Schools. All rights reserved. Admission Portal v2.0</p>
+        </footer>
+    </div>
+
+    <script src="js/app.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+
+            const loginForm = document.getElementById('loginForm');
+            const submitBtn = loginForm.querySelector('button[type="submit"]');
+            const submitIcon = document.getElementById('submitIcon');
+            const submitText = document.getElementById('submitText');
+
+            loginForm.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                
+                const email = document.getElementById('email').value.trim();
+                const password = document.getElementById('password').value;
+
+                // Clear previous errors
+                document.getElementById('emailError').textContent = '';
+                document.getElementById('passwordError').textContent = '';
+
+                // Validate inputs
+                if (!email) {
+                    document.getElementById('emailError').textContent = 'Email is required';
+                    return;
+                }
+
+                if (!validateEmail(email)) {
+                    document.getElementById('emailError').textContent = 'Please enter a valid email';
+                    return;
+                }
+
+                if (!password) {
+                    document.getElementById('passwordError').textContent = 'Password is required';
+                    return;
+                }
+
+                if (password.length < 6) {
+                    document.getElementById('passwordError').textContent = 'Password must be at least 6 characters';
+                    return;
+                }
+
+                // Submit
+                submitBtn.disabled = true;
+                submitIcon.textContent = '⏳';
+                submitText.textContent = 'Signing in...';
+
+                try {
+                    const apiUrl = localStorage.getItem('apiUrl') || API_URL;
+                    const response = await fetch(`${apiUrl}/login`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({ email, password })
+                    });
+
+                    const data = await response.json();
+                    console.log('Login response:', data);
+
+                    if (response.ok && data.success) {
+                        localStorage.setItem('token', data.token);
+                        localStorage.setItem('studentData', JSON.stringify(data.student));
+                        showMessage('✓ Login successful! Redirecting to dashboard...', 'success');
+                        
+                        setTimeout(() => {
+                            window.location.href = 'dashboard.html';
+                        }, 1500);
+                    } else {
+                        showMessage(data.message || 'Login failed. Please check your credentials.', 'error');
+                        submitBtn.disabled = false;
+                        submitIcon.textContent = '🔓';
+                        submitText.textContent = 'Sign In';
+                    }
+                } catch (error) {
+                    showMessage('Network error. Please try again', 'error');
+                    console.error('Error:', error);
+                    submitBtn.disabled = false;
+                    submitIcon.textContent = '🔓';
+                    submitText.textContent = 'Sign In';
+                }
+            });
+
+            // Clear error on input
+            document.getElementById('email').addEventListener('input', () => {
+                document.getElementById('emailError').textContent = '';
+            });
+
+            document.getElementById('password').addEventListener('input', () => {
+                document.getElementById('passwordError').textContent = '';
+            });
+        });
+    </script>
+</body>
+</html>

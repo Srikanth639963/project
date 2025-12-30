@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - SR Schools Admission</title>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 24px;
+            margin-bottom: 32px;
+        }
+
+        .status-card {
+            background: white;
+            border-radius: var(--radius-lg);
+            padding: 24px;
+            border-left: 4px solid var(--primary);
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+        }
+
+        .status-card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .status-card.pending {
+            border-left-color: var(--warning);
+        }
+
+        .status-card.completed {
+            border-left-color: var(--success);
+        }
+
+        .status-card.alert {
+            border-left-color: var(--danger);
+        }
+
+        .card-title {
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--gray-600);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 12px;
+        }
+
+        .card-value {
+            font-size: 18px;
+            font-weight: 800;
+            color: var(--dark);
+            margin-bottom: 8px;
+        }
+
+        .card-subtitle {
+            font-size: 12px;
+            color: var(--gray-500);
+        }
+
+        .progress-indicator {
+            width: 100%;
+            height: 6px;
+            background: var(--gray-200);
+            border-radius: 3px;
+            overflow: hidden;
+            margin-top: 12px;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, var(--success), var(--primary));
+            width: 75%;
+            animation: progressAnim 2s ease-in-out infinite;
+        }
+
+        @keyframes progressAnim {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.8; }
+        }
+
+        .timeline {
+            position: relative;
+            padding: 24px;
+            background: white;
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow);
+            margin-bottom: 24px;
+        }
+
+        .timeline-item {
+            display: flex;
+            gap: 16px;
+            margin-bottom: 24px;
+            position: relative;
+            padding-left: 40px;
+        }
+
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 8px;
+            width: 24px;
+            height: 24px;
+            background: var(--primary);
+            border-radius: 50%;
+            border: 3px solid white;
+            box-shadow: 0 0 0 2px var(--primary);
+        }
+
+        .timeline-item.completed::before {
+            background: var(--success);
+            box-shadow: 0 0 0 2px var(--success);
+            content: '✓';
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+        }
+
+        .timeline-item.pending::before {
+            background: var(--warning);
+            box-shadow: 0 0 0 2px var(--warning);
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        .timeline-content h4 {
+            margin: 0 0 4px 0;
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--dark);
+        }
+
+        .timeline-content p {
+            margin: 0;
+            font-size: 13px;
+            color: var(--gray-600);
+        }
+
+        .timeline-content .date {
+            font-size: 12px;
+            color: var(--gray-500);
+            margin-top: 4px;
+        }
+
+        .documents-checklist {
+            background: white;
+            border-radius: var(--radius-lg);
+            padding: 24px;
+            box-shadow: var(--shadow);
+            margin-bottom: 24px;
+        }
+
+        .checklist-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px;
+            margin-bottom: 12px;
+            background: var(--gray-100);
+            border-radius: var(--radius);
+            border-left: 4px solid var(--gray-300);
+        }
+
+        .checklist-item.completed {
+            background: rgba(16, 185, 129, 0.1);
+            border-left-color: var(--success);
+        }
+
+        .checklist-checkbox {
+            width: 20px;
+            height: 20px;
+            min-width: 20px;
+            border: 2px solid var(--gray-400);
+            border-radius: 4px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: var(--transition);
+        }
+
+        .checklist-item.completed .checklist-checkbox {
+            background: var(--success);
+            border-color: var(--success);
+            color: white;
+        }
+
+        .checklist-label {
+            flex: 1;
+            font-weight: 500;
+            font-size: 14px;
+            color: var(--dark);
+            cursor: pointer;
+        }
+
+        .checklist-item.completed .checklist-label {
+            color: var(--gray-600);
+            text-decoration: line-through;
+        }
+
+        .notification-box {
+            background: linear-gradient(135deg, rgba(37, 99, 235, 0.1), rgba(124, 58, 237, 0.1));
+            border: 2px solid var(--primary);
+            border-radius: var(--radius-lg);
+            padding: 20px;
+            margin-bottom: 24px;
+            display: flex;
+            gap: 16px;
+        }
+
+        .notification-icon {
+            font-size: 28px;
+            min-width: 32px;
+            text-align: center;
+        }
+
+        .notification-content h3 {
+            margin: 0 0 4px 0;
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--dark);
+        }
+
+        .notification-content p {
+            margin: 0;
+            font-size: 13px;
+            color: var(--gray-700);
+            line-height: 1.5;
+        }
+
+        .badge-inline {
+            display: inline-block;
+            padding: 4px 10px;
+            background: var(--primary);
+            color: white;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 700;
+            margin-left: 8px;
+            text-transform: uppercase;
+        }
+
+        .announcement {
+            background: white;
+            border-radius: var(--radius-lg);
+            padding: 16px;
+            margin-bottom: 12px;
+            border-left: 4px solid var(--secondary);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .announcement-title {
+            font-weight: 600;
+            font-size: 14px;
+            color: var(--dark);
+            margin-bottom: 4px;
+        }
+
+        .announcement-time {
+            font-size: 11px;
+            color: var(--gray-500);
+        }
+
+        .two-col-section {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+            margin-bottom: 24px;
+        }
+
+        @media (max-width: 768px) {
+            .two-col-section {
+                grid-template-columns: 1fr;
+            }
+
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <div class="header-content">
+                <div class="logo">
+                    <span class="logo-icon">🎓</span>
+                    <div>
+                        <h1>SR Schools</h1>
+                        <p>Admission Portal</p>
+                    </div>
+                </div>
+                <nav class="nav">
+                    <span class="nav-link" style="color: var(--gray-700); cursor: default;">
+                        👤 <strong id="studentName">Student</strong>
+                    </span>
+                    <a href="courses.html" class="nav-link">
+                        <span class="nav-icon">📚</span>
+                        Courses
+                    </a>
+                    <a href="faculty.html" class="nav-link">
+                        <span class="nav-icon">👨‍🏫</span>
+                        Faculty
+                    </a>
+                    <button id="logoutBtn" class="nav-link btn-secondary">
+                        <span class="nav-icon">🚪</span>
+                        Logout
+                    </button>
+                </nav>
+            </div>
+        </header>
+
+        <main class="main-content">
+            <div class="dashboard-container">
+                <div class="dashboard-header">
+                    <div class="welcome-badge">
+                        <span>✓ Application Submitted</span>
+                    </div>
+                    <h2>Your Admission Dashboard</h2>
+                    <p>Track your application status and admission journey</p>
+                </div>
+
+                <!-- Real-time Notification -->
+                <div class="notification-box">
+                    <div class="notification-icon">📢</div>
+                    <div class="notification-content">
+                        <h3>Merit List Result <span class="badge-inline">Available Now</span></h3>
+                        <p>Congratulations! You have been selected for the merit list. Interview round scheduled for January 15, 2026. Please confirm your attendance.</p>
+                    </div>
+                </div>
+
+                <!-- Application Status Cards -->
+                <div class="dashboard-grid">
+                    <div class="status-card completed">
+                        <div class="card-title">📋 Application Status</div>
+                        <div class="card-value">Submitted</div>
+                        <div class="card-subtitle">Submitted on Dec 30, 2025</div>
+                        <div class="progress-indicator">
+                            <div class="progress-bar" style="width: 100%;"></div>
+                        </div>
+                    </div>
+
+                    <div class="status-card pending">
+                        <div class="card-title">📃 Documents</div>
+                        <div class="card-value">3 of 5</div>
+                        <div class="card-subtitle">Uploaded and verified</div>
+                        <div class="progress-indicator">
+                            <div class="progress-bar" style="width: 60%;"></div>
+                        </div>
+                    </div>
+
+                    <div class="status-card pending">
+                        <div class="card-title">🎤 Interview</div>
+                        <div class="card-value">Scheduled</div>
+                        <div class="card-subtitle">Jan 15, 2026 at 2:00 PM</div>
+                        <div class="progress-indicator">
+                            <div class="progress-bar" style="width: 50%;"></div>
+                        </div>
+                    </div>
+
+                    <div class="status-card alert">
+                        <div class="card-title">💳 Fee Payment</div>
+                        <div class="card-value">Pending</div>
+                        <div class="card-subtitle">Due by Jan 10, 2026</div>
+                        <div class="progress-indicator">
+                            <div class="progress-bar" style="width: 0%; background: var(--danger);"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Two Column Layout -->
+                <div class="two-col-section">
+                    <!-- Application Timeline -->
+                    <div class="timeline">
+                        <h3 style="margin: 0 0 24px 0; color: var(--dark); font-size: 16px; font-weight: 700;">📊 Application Timeline</h3>
+                        
+                        <div class="timeline-item completed">
+                            <div class="timeline-content">
+                                <h4>Application Submitted</h4>
+                                <p>Your application has been successfully received</p>
+                                <div class="date">December 30, 2025 - 6:30 PM</div>
+                            </div>
+                        </div>
+
+                        <div class="timeline-item completed">
+                            <div class="timeline-content">
+                                <h4>Documents Received</h4>
+                                <p>Initial documents have been verified</p>
+                                <div class="date">December 30, 2025 - 7:15 PM</div>
+                            </div>
+                        </div>
+
+                        <div class="timeline-item completed">
+                            <div class="timeline-content">
+                                <h4>Merit List Announcement</h4>
+                                <p>You have qualified for the merit list round</p>
+                                <div class="date">December 31, 2025 - 10:00 AM</div>
+                            </div>
+                        </div>
+
+                        <div class="timeline-item pending">
+                            <div class="timeline-content">
+                                <h4>Interview Round</h4>
+                                <p>Personal interview with admission team</p>
+                                <div class="date">January 15, 2026</div>
+                            </div>
+                        </div>
+
+                        <div class="timeline-item">
+                            <div class="timeline-content">
+                                <h4>Final Selection</h4>
+                                <p>Final decision will be announced</p>
+                                <div class="date">January 25, 2026</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Documents & Announcements -->
+                    <div>
+                        <!-- Documents Checklist -->
+                        <div class="documents-checklist">
+                            <h3 style="margin: 0 0 16px 0; color: var(--dark); font-size: 16px; font-weight: 700;">📄 Required Documents</h3>
+                            
+                            <div class="checklist-item completed">
+                                <div class="checklist-checkbox">✓</div>
+                                <label class="checklist-label">Birth Certificate</label>
+                                <span style="font-size: 11px; color: var(--success); font-weight: 600;">Verified</span>
+                            </div>
+
+                            <div class="checklist-item completed">
+                                <div class="checklist-checkbox">✓</div>
+                                <label class="checklist-label">Previous School Mark Sheet</label>
+                                <span style="font-size: 11px; color: var(--success); font-weight: 600;">Verified</span>
+                            </div>
+
+                            <div class="checklist-item completed">
+                                <div class="checklist-checkbox">✓</div>
+                                <label class="checklist-label">Identity Proof (Aadhar/PAN)</label>
+                                <span style="font-size: 11px; color: var(--success); font-weight: 600;">Verified</span>
+                            </div>
+
+                            <div class="checklist-item">
+                                <div class="checklist-checkbox"></div>
+                                <label class="checklist-label">Medical Certificate</label>
+                                <span style="font-size: 11px; color: var(--warning); font-weight: 600;">Pending</span>
+                            </div>
+
+                            <div class="checklist-item">
+                                <div class="checklist-checkbox"></div>
+                                <label class="checklist-label">Transfer Certificate (TC)</label>
+                                <span style="font-size: 11px; color: var(--warning); font-weight: 600;">Pending</span>
+                            </div>
+                        </div>
+
+                        <!-- Announcements -->
+                        <div style="background: white; border-radius: var(--radius-lg); padding: 24px; box-shadow: var(--shadow);">
+                            <h3 style="margin: 0 0 16px 0; color: var(--dark); font-size: 16px; font-weight: 700;">📣 Latest Announcements</h3>
+                            
+                            <div class="announcement">
+                                <div class="announcement-title">🎉 Merit List Released</div>
+                                <div class="announcement-time">Today at 10:30 AM</div>
+                            </div>
+
+                            <div class="announcement">
+                                <div class="announcement-title">📅 Interview Schedule Available</div>
+                                <div class="announcement-time">Today at 11:00 AM</div>
+                            </div>
+
+                            <div class="announcement">
+                                <div class="announcement-title">💡 Admission FAQ Updated</div>
+                                <div class="announcement-time">Yesterday at 3:45 PM</div>
+                            </div>
+
+                            <div class="announcement">
+                                <div class="announcement-title">🏫 Campus Tour Scheduled</div>
+                                <div class="announcement-time">2 days ago</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Student Details Card -->
+                <div class="details-card">
+                    <h3>👤 Your Registration Information</h3>
+                    <div class="details-grid">
+                        <div class="detail-item">
+                            <label>Full Name</label>
+                            <p id="detailName">-</p>
+                        </div>
+                        <div class="detail-item">
+                            <label>Email Address</label>
+                            <p id="detailEmail">-</p>
+                        </div>
+                        <div class="detail-item">
+                            <label>Mobile Number</label>
+                            <p id="detailMobile">-</p>
+                        </div>
+                        <div class="detail-item">
+                            <label>Date of Birth</label>
+                            <p id="detailDob">-</p>
+                        </div>
+                        <div class="detail-item">
+                            <label>Class Applied For</label>
+                            <p id="detailClass">-</p>
+                        </div>
+                        <div class="detail-item">
+                            <label>Address</label>
+                            <p id="detailAddress">-</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Important Dates -->
+                <div class="details-card">
+                    <h3>📅 Important Dates</h3>
+                    <div class="details-grid">
+                        <div class="detail-item">
+                            <label>Application Deadline</label>
+                            <p style="color: var(--success); font-weight: 700;">January 31, 2026</p>
+                        </div>
+                        <div class="detail-item">
+                            <label>Merit List Date</label>
+                            <p style="color: var(--success); font-weight: 700;">December 31, 2025 ✓</p>
+                        </div>
+                        <div class="detail-item">
+                            <label>Interview Dates</label>
+                            <p>Jan 15 - Jan 20, 2026</p>
+                        </div>
+                        <div class="detail-item">
+                            <label>Fee Payment Deadline</label>
+                            <p style="color: var(--danger); font-weight: 700;">January 10, 2026</p>
+                        </div>
+                        <div class="detail-item">
+                            <label>Final Selection</label>
+                            <p>January 25, 2026</p>
+                        </div>
+                        <div class="detail-item">
+                            <label>Classes Begin</label>
+                            <p style="color: var(--primary); font-weight: 700;">February 1, 2026</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="dashboard-actions">
+                    <button id="downloadBtn" class="btn btn-primary" onclick="downloadDocuments()">
+                        <span>⬇️</span>
+                        Download Documents
+                    </button>
+                    <button id="logoutBtnMain" class="btn btn-danger">
+                        <span>🚪</span>
+                        Logout
+                    </button>
+                </div>
+            </div>
+        </main>
+
+        <footer class="footer">
+            <p>&copy; 2024 SR Schools. All rights reserved. | Last updated: <span id="lastUpdated">Just now</span></p>
+        </footer>
+    </div>
+
+    <script src="js/app.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', async function() {
+            // Check authentication
+            if (!checkAuth()) {
+                window.location.href = 'login.html';
+                return;
+            }
+
+            try {
+                const studentData = JSON.parse(localStorage.getItem('studentData'));
+                
+                if (!studentData) {
+                    throw new Error('No student data found');
+                }
+                
+                // Populate dashboard
+                document.getElementById('studentName').textContent = studentData.full_name || 'Student';
+                document.getElementById('detailName').textContent = studentData.full_name || '-';
+                document.getElementById('detailEmail').textContent = studentData.email || '-';
+                document.getElementById('detailMobile').textContent = studentData.mobile || '-';
+                document.getElementById('detailDob').textContent = studentData.dob || '-';
+                document.getElementById('detailClass').textContent = studentData.class_applying || '-';
+                document.getElementById('detailAddress').textContent = studentData.address || '-';
+
+                // Update last updated time
+                const now = new Date();
+                const timeStr = now.toLocaleTimeString('en-US', { 
+                    hour: '2-digit',
+                    minute: '2-digit'
+                });
+                document.getElementById('lastUpdated').textContent = timeStr;
+
+                // Fetch announcements from Lambda
+                await loadAnnouncements();
+
+            } catch (error) {
+                console.error('Error loading dashboard:', error);
+                logout();
+            }
+
+            // Logout handlers
+            const logoutBtns = document.querySelectorAll('#logoutBtn, #logoutBtnMain');
+            logoutBtns.forEach(btn => {
+                btn.addEventListener('click', logout);
+            });
+
+            // Simulate real-time updates
+            simulateRealtimeUpdates();
+        });
+
+        async function loadAnnouncements() {
+            try {
+                const apiUrl = 'https://krlg7umn58.execute-api.ap-south-1.amazonaws.com/prod/announcements';
+                const response = await fetch(apiUrl, {
+                    method: 'GET',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    }
+                });
+
+                if (response.ok) {
+                    const data = await response.json();
+                    const announcements = data.announcements || data || [];
+                    
+                    if (announcements.length > 0) {
+                        displayAnnouncements(announcements);
+                    }
+                }
+            } catch (error) {
+                console.error('Error loading announcements:', error);
+            }
+        }
+
+        function displayAnnouncements(announcements) {
+            const container = document.getElementById('announcementsList');
+            if (!container) return;
+            
+            container.innerHTML = '';
+            announcements.slice(0, 5).forEach(announcement => {
+                const item = document.createElement('div');
+                item.className = 'announcement-item';
+                item.innerHTML = `
+                    <div style="margin-bottom: 4px;">
+                        <strong>${announcement.title || 'Announcement'}</strong>
+                        <span style="float: right; font-size: 12px; color: #999;">
+                            ${new Date(announcement.date || new Date()).toLocaleDateString()}
+                        </span>
+                    </div>
+                    <p style="margin: 0; font-size: 13px; color: #666;">${announcement.content || ''}</p>
+                `;
+                container.appendChild(item);
+            });
+        }
+
+        function downloadDocuments() {
+            alert('📦 Your admission documents will be available for download after final selection.\n\nCurrent documents can be viewed in the documents section.');
+        }
+
+        function simulateRealtimeUpdates() {
+            // Update status every 30 seconds to simulate real-time data
+            setInterval(() => {
+                const now = new Date();
+                const timeStr = now.toLocaleTimeString('en-US', { 
+                    hour: '2-digit',
+                    minute: '2-digit'
+                });
+                document.getElementById('lastUpdated').textContent = timeStr;
+            }, 30000);
+        }
+
+        function logout() {
+            localStorage.removeItem('token');
+            localStorage.removeItem('studentData');
+            window.location.href = 'login.html';
+        }
+    </script>
+</body>
+</html>
